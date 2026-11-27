@@ -1,380 +1,173 @@
-const svg = document.querySelector('svg');
-const restartButton = document.querySelector('#restart-button');
-const player = document.querySelector('.music-player');
-const daysCounter = document.querySelector('.days-counter');
-const daysCount = document.querySelector('#days-count');
-const audio = new Audio();
-const playerMessage = document.querySelector('#player-message');
-const playButton = document.querySelector('#play-toggle');
-const playIcon = document.querySelector('#play-icon');
-const seekControl = document.querySelector('#track-seek');
-const volumeControl = document.querySelector('#volume-control');
-const currentTimeLabel = document.querySelector('#track-current-time');
-const durationLabel = document.querySelector('#track-duration');
-const skipBackButton = document.querySelector('#skip-back');
-const skipForwardButton = document.querySelector('#skip-forward');
-const downloadLink = document.querySelector('.download-button');
-const downloadStatus = document.querySelector('#download-status');
+let contents = [
+    { titolo: "C'è casino sul divano?", sottotitolo: "Strane storie girano sullo spawnpoint", missione: "Il divano risulta essere il boss definitivo, molti soggetti l'hanno passata pulendolo.", immagine: "assets/divano.png" },
+    { titolo: "Percorso dell'inferno al letto", sottotitolo: "Si dice sia la strada del caos calcolato", missione: "Il cammino risulta molto inutilizzabile, molti consigliano di estirpare dalla base tutto il male...", immagine: "assets/inferno.png" },
+    { titolo: "Memory show", sottotitolo: "Per poter sbloccare il finale dei ragazzi hanno dovuto memorizzare tutto", missione: "Molti non sanno che studiare a memoria qualcosa magari per una futura verifica porta alla soluzione del quesito...", immagine: "assets/memory.png" }
+];
 
-let downloadFeedbackTimer;
-
-downloadLink.addEventListener('click', () => {
-  downloadLink.classList.add('is-downloading');
-  downloadStatus.textContent = 'Il tuo pacchetto è in arrivo!';
-  window.clearTimeout(downloadFeedbackTimer);
-  downloadFeedbackTimer = window.setTimeout(() => {
-    downloadLink.classList.remove('is-downloading');
-    downloadStatus.textContent = 'Download avviato nel browser.';
-  }, 1800);
-});
-
-const counterStartDate = Date.UTC(2026, 8, 29);
-
-function updateDaysCounter() {
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const elapsedDays = Math.floor((today - counterStartDate) / 86_400_000);
-
-  daysCount.textContent = String(Math.max(0, elapsedDays));
-}
-
-updateDaysCounter();
-setInterval(updateDaysCounter, 60_000);
-
-// Inserisci qui il percorso del brano, per esempio: "audio/musica.mp3".
-const MUSIC_SOURCE = 'assets/audio/leie.mp3';
-const hasMusicSource = MUSIC_SOURCE.trim().length > 0;
-
-audio.preload = 'metadata';
-audio.volume = Number(volumeControl.value);
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) {
-    return '0:00';
-  }
-
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60);
-
-  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
-}
-
-function updatePlaybackControls() {
-  const isPlaying = !audio.paused;
-
-  playIcon.textContent = isPlaying ? 'Ⅱ' : '▶';
-  playButton.setAttribute('aria-label', isPlaying ? 'Metti in pausa' : 'Riproduci');
-}
-
-if (hasMusicSource) {
-  audio.src = MUSIC_SOURCE;
-  playerMessage.textContent = 'Pronto a partire';
-  playButton.disabled = false;
-}
-
-playButton.addEventListener('click', async () => {
-  if (audio.paused) {
-    try {
-      await audio.play();
-    } catch (error) {
-      playerMessage.textContent = 'Impossibile riprodurre il brano';
-      console.error('Riproduzione audio non riuscita:', error);
-    }
-  } else {
-    audio.pause();
-  }
-
-  updatePlaybackControls();
-});
-
-audio.addEventListener('play', updatePlaybackControls);
-audio.addEventListener('pause', updatePlaybackControls);
-audio.addEventListener('ended', updatePlaybackControls);
-
-audio.addEventListener('loadedmetadata', () => {
-  durationLabel.textContent = formatTime(audio.duration);
-  playerMessage.textContent = 'Ti amo amore mio ❤️';
-  seekControl.disabled = false;
-  skipBackButton.disabled = false;
-  skipForwardButton.disabled = false;
-});
-
-audio.addEventListener('timeupdate', () => {
-  currentTimeLabel.textContent = formatTime(audio.currentTime);
-
-  if (Number.isFinite(audio.duration) && audio.duration > 0) {
-    seekControl.value = String((audio.currentTime / audio.duration) * 100);
-  }
-});
-
-audio.addEventListener('error', () => {
-  playerMessage.textContent = 'Non riesco a caricare il brano';
-});
-
-seekControl.addEventListener('input', () => {
-  if (Number.isFinite(audio.duration) && audio.duration > 0) {
-    audio.currentTime = (Number(seekControl.value) / 100) * audio.duration;
-  }
-});
-
-volumeControl.addEventListener('input', () => {
-  audio.volume = Number(volumeControl.value);
-});
-
-skipBackButton.addEventListener('click', () => {
-  audio.currentTime = Math.max(0, audio.currentTime - 10);
-});
-
-skipForwardButton.addEventListener('click', () => {
-  audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
-});
-
-const createSvgElement = (tag, attributes, parent) => {
-  const element = document.createElementNS(
-    'http://www.w3.org/2000/svg',
-    tag
-  );
-
-  for (const [name, value] of Object.entries(attributes)) {
-    element.setAttribute(name, value);
-  }
-
-  if (parent) {
-    parent.append(element);
-  }
-
-  return element;
+// ✉️ LA LETTERINA: scrivi qui il testo che apparirà sulla pergamena
+const lettera = {
+    titolo: "Julsss, ma che faiiii....",
+    paragrafi: [
+        "Ciaoooo...",
+        "Sai che non sono persona da letterine solitamente, però oggi questa la scrivo per te.",
+        "Non sono una persona che mostra tanto il quanto tiene alle persone, ma oggi ce se prova daje.",
+        "Oggi è il tuo birthdayyy, non è un giorno qualunque, ma un giorno speciale.",
+        "(non da fare lettere perche vanno fatte sempre ma si)",
+        "Riuscire a trovare qualcosa da dire è difficile, devo evitare di essere troppo shy e allo stesso tempo dire qualcosa...",
+        " ",
+        "Ci conosciamo ormai da quasi un anno, un anno il quale ci siamo conosciuti tanto, riusciti a sapere quando c'è qualcosa e a fidarci l'un dell'altro",
+        "Non dico grazie perche se doveva capitare doveva capitare, o vuoi o non vuoi stavi amica di sto psicopatico vah, crazy but yeah.",
+        "Ma posso dire di essere fortunato perche nonostante i 1000 litigi e i mille problemi continuiamo a essere amici riuscendo a trovare una soluzione,",
+        "che sembra banale ma non lo è...",
+        " ",
+        "Tra periodi dove ci sentiamo di piu e periodi dove parliamo quasi nulla, ci sono i periodi perfetti, periodi dove parliamo il giusto e ci aggiorniamo su tutto,",
+        "periodi che non tutti riescono a trovare, esempio riuscire a trovare il tempo di parlare ormai risulta difficile tra lezioni e tutto ma quelle volte che si trova parliamo anche troppo hahaha,",
+        "tra il doversi aggiornare e chiedere consigli.",
+        "la cosa buona è che quando c'è bisogno di qualcosa sappiamo di poter contare l'uno con l'altro,",
+        "cosa che da molta sicurezza in una amicizia, tutto questo casino però è per dire una cosa.",
+        " ",
+        "Grazie che riusciamo a capirci e rubarci ogni tanto tempo<3"
+    ],
+    firma: "~Manu<3"
 };
 
-const animate = (element, keyframes, delay, duration = 1000, options = {}) =>
-  element.animate(keyframes, {
-    delay: delay * 1000,
-    duration,
-    fill: 'both',
-    easing: 'cubic-bezier(.3, 1.5, .5, 1)',
-    ...options,
-  });
+const STORAGE_KEY = "missioni-consegnate";
 
-const popIn = (element, delay) =>
-  animate(element, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], delay);
-
-const createGroup = (parent, transform) =>
-  createSvgElement('g', { transform }, parent);
-
-function drawBouquet() {
-  svg.innerHTML = '';
-
-  const root = createSvgElement('g', {}, svg);
-
-  animate(
-    root,
-    [{ transform: 'rotate(-.8deg)' }, { transform: 'rotate(.8deg)' }],
-    7.6,
-    5000,
-    {
-      direction: 'alternate',
-      iterations: Infinity,
-      easing: 'ease-in-out',
-      fill: 'none',
-    }
-  );
-  root.style.transformOrigin = '250px 470px';
-
-  [
-    [150, 305, -35],
-    [362, 212, 40],
-    [205, 112, -20],
-    [97, 182, -40],
-    [285, 336, 20],
-    [345, 318, 45],
-    [100, 100, -30],
-    [255, 200, 5],
-    [335, 45, 35],
-    [155, 180, -15],
-  ].forEach(([x, y, bend], index) => {
-    const branch = createSvgElement(
-      'path',
-      {
-        d: `M250,470 Q${(250 + x) / 2 + bend},${(470 + y) / 2 + 25} ${x},${y}`,
-        fill: 'none',
-        stroke: '#2e9a3e',
-        'stroke-width': 7,
-        'stroke-linecap': 'round',
-        pathLength: 1,
-        'stroke-dasharray': 1,
-      },
-      root
-    );
-
-    animate(
-      branch,
-      [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-      0.2 + index * 0.15,
-      1700,
-      { easing: 'ease-out' }
-    );
-  });
-
-  [
-    [215, 445, -165, 1.2],
-    [210, 405, -150, 1],
-    [285, 440, -15, 1.3],
-    [290, 395, -35, 1.1],
-    [235, 350, -120, 0.8],
-    [272, 330, -65, 0.8],
-  ].forEach(([x, y, rotation, scale], index) => {
-    const leaf = createSvgElement(
-      'path',
-      {
-        d: 'M0,0 C10,-14 30,-22 62,-26 L52,-17 L68,-14 L56,-8 L72,-3 L54,2 L62,10 C40,10 15,7 0,0Z',
-        fill: '#2a9a35',
-        stroke: '#1f7a2a',
-        'stroke-width': 1.5,
-        'stroke-linejoin': 'round',
-      },
-      createGroup(
-        root,
-        `translate(${x},${y}) rotate(${rotation}) scale(${scale})`
-      )
-    );
-
-    popIn(leaf, 1 + index * 0.25);
-  });
-
-  const stemBase = createSvgElement(
-    'rect',
-    { x: -17, y: -7, width: 34, height: 14, rx: 5, fill: '#1f7a2a' },
-    createGroup(root, 'translate(250,440)')
-  );
-  popIn(stemBase, 2.4);
-
-  [
-    [100, 100, -12],
-    [255, 200, 0],
-    [335, 45, 10],
-  ].forEach(([x, y, rotation], flowerIndex) => {
-    const flower = createGroup(
-      root,
-      `translate(${x},${y}) rotate(${rotation})`
-    );
-    const petalColors = ['#9a7ccd', '#b79be0', '#8566bd', '#a98bd8'];
-
-    for (let index = 0; index < 8; index += 1) {
-      const petal = createSvgElement(
-        'ellipse',
-        {
-          rx: 7 + Math.sin(((index + 1) / 9) * Math.PI) * 10,
-          ry: 9,
-          fill: petalColors[index % petalColors.length],
-          stroke: '#6a4fa0',
-          'stroke-width': 1.5,
-        },
-        createGroup(flower, `translate(0,${-52 + index * 14})`)
-      );
-
-      popIn(petal, 3 + flowerIndex * 0.4 + (7 - index) * 0.15);
-    }
-  });
-
-  [
-    [205, 112, 0.85, -10, 0.55],
-    [150, 305, 1.45, 0, 1],
-    [362, 212, 1.5, 0, 1],
-    [97, 182, 0.6, 0, 1],
-    [155, 180, 0.55, 0, 1],
-    [285, 336, 0.6, 0, 1],
-    [345, 318, 0.55, 0, 1],
-  ].forEach(([x, y, scale, rotation, scaleY], flowerIndex) => {
-    const delay = 4.2 + flowerIndex * 0.35;
-    const positionedFlower = createGroup(
-      root,
-      `translate(${x},${y}) rotate(${rotation}) scale(${scale})`
-    );
-    const flower = createSvgElement(
-      'g',
-      { transform: `scale(1,${scaleY})` },
-      positionedFlower
-    );
-
-    for (let index = 0; index < 15; index += 1) {
-      const petal = createSvgElement(
-        'ellipse',
-        {
-          cy: -30,
-          rx: 9.5,
-          ry: 30,
-          fill: '#fff',
-          stroke: '#c9d3e3',
-          'stroke-width': 1.5,
-        },
-        createGroup(flower, `rotate(${index * 24})`)
-      );
-
-      popIn(petal, delay + index * 0.04);
-    }
-
-    const center = createSvgElement('g', {}, flower);
-    popIn(center, delay + 0.5);
-    createSvgElement(
-      'circle',
-      { r: 17, fill: '#f6c21a', stroke: '#e0a30c', 'stroke-width': 2 },
-      center
-    );
-    createSvgElement('circle', { r: 10, fill: '#f39a1c' }, center);
-  });
-
-  const bugPosition = createGroup(root, 'translate(150,292)');
-  const bug = createGroup(bugPosition, '');
-
-  animate(
-    bug,
-    [
-      { opacity: 0, transform: 'translate(30px,-30px)' },
-      { opacity: 1, transform: 'none' },
-    ],
-    6.3,
-    1200,
-    { easing: 'ease-out' }
-  );
-  createSvgElement(
-    'ellipse',
-    { rx: 10, ry: 11, fill: '#e0262c', stroke: '#8c1015', 'stroke-width': 1.5 },
-    bug
-  );
-  createSvgElement(
-    'path',
-    { d: 'M0,-11V11', stroke: '#222', 'stroke-width': 1.5 },
-    bug
-  );
-  createSvgElement('circle', { cy: -12, r: 5, fill: '#222' }, bug);
-
-  [[-4, -3], [4, 3]].forEach(([cx, cy]) => {
-    createSvgElement('circle', { cx, cy, r: 2, fill: '#222' }, bug);
-  });
+function loadState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length === contents.length) return saved.map(Boolean);
+    } catch (e) {}
+    return contents.map(() => false);
 }
 
-if (restartButton) {
-  restartButton.addEventListener('click', drawBouquet);
+function saveState() {
+    try {
+        const cards = document.querySelectorAll(".card");
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...cards].map(c => c.classList.contains("done"))));
+    } catch (e) {}
 }
 
-function sleep(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+function setDone(card, index, isDone, save = true) {
+    card.classList.toggle("done", isDone);
+    const btn = card.querySelector(".done-btn");
+    btn.textContent = isDone ? "✓ Consegnata" : "Segna come consegnata";
+    btn.setAttribute("aria-pressed", isDone);
+    if (save) saveState();
 }
 
-async function hideLoading() {
-  await sleep(7000);
-  const loadingDiv = document.querySelector('.caricamenti');
-  if (loadingDiv) {
-    loadingDiv.style.display = 'none';
-  }
-
-  player.classList.add('is-visible');
-  daysCounter.classList.add('is-visible');
-  drawBouquet();
+function checkAllDone() {
+    const cards = [...document.querySelectorAll(".card")];
+    const all = cards.every(c => c.classList.contains("done"));
+    const door = document.querySelector(".secret-door");
+    if (all && !door) createDoor();
+    if (!all && door) door.remove();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', hideLoading, { once: true });
-} else {
-  hideLoading();
+function createDoor() {
+    const door = document.createElement("button");
+    door.type = "button";
+    door.className = "secret-door";
+    door.setAttribute("aria-label", "Apri la zona segreta");
+    door.innerHTML = '<span class="door-knob"></span>';
+    door.addEventListener("click", openSecretZone);
+    document.body.appendChild(door);
 }
+
+function openSecretZone() {
+    const container = document.querySelector(".container");
+    const door = document.querySelector(".secret-door");
+    container.classList.add("fade-out");
+    door.classList.add("fade-out");
+
+    setTimeout(() => {
+        container.remove();
+        door.remove();
+
+        const zone = document.createElement("div");
+        zone.className = "secret-zone";
+
+        const scroll = document.createElement("div");
+        scroll.className = "scroll";
+
+        const paper = document.createElement("div");
+        paper.className = "scroll-paper";
+
+        const lines = [
+            ["scroll-title", lettera.titolo],
+            ...lettera.paragrafi.map(p => ["scroll-text", p]),
+            ["scroll-sign", lettera.firma]
+        ];
+        lines.forEach(([cls, text], i) => {
+            const el = document.createElement("p");
+            el.className = cls;
+            el.textContent = text;
+            // ogni riga appare dopo l'apertura della pergamena, una dopo l'altra
+            el.style.animationDelay = `${1.4 + i * 0.7}s`;
+            paper.appendChild(el);
+        });
+
+        scroll.innerHTML = '<div class="scroll-rod"></div>';
+        scroll.appendChild(paper);
+        scroll.insertAdjacentHTML("beforeend", '<div class="scroll-rod"></div>');
+        zone.appendChild(scroll);
+        document.body.appendChild(zone);
+
+        // l'altezza finale dipende dalla lunghezza del testo: la misuro e la passo al CSS
+        paper.style.setProperty("--h", paper.scrollHeight + 40 + "px");
+
+        // a fine animazione tolgo ogni limite di altezza (così il testo non viene mai tagliato)
+        paper.addEventListener("animationend", (e) => {
+            if (e.target !== paper) return;
+            paper.style.animation = "none";
+            paper.style.maxHeight = "none";
+        });
+    }, 700);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const container = document.createElement("div");
+    container.className = "container";
+    document.body.appendChild(container);
+
+    const state = loadState();
+
+    contents.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = `card card-${index + 1}`;
+
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="front-card">
+                    <img src="${item.immagine}" alt="Immagine carta" class="card-img">
+                    <h1 class="title">${item.titolo}</h1>
+                    <p class="subtitle">${item.sottotitolo}</p>
+                    <span class="done-badge" aria-hidden="true">✓</span>
+                </div>
+                <div class="back-card">
+                    <h2>Missione</h2>
+                    <p>${item.missione}</p>
+                    <button type="button" class="done-btn">Segna come consegnata</button>
+                </div>
+            </div>
+        `;
+
+        card.addEventListener("click", () => {
+            card.classList.toggle("flipped");
+        });
+
+        const btn = card.querySelector(".done-btn");
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation(); // non deve girare la card
+            const isDone = !card.classList.contains("done");
+            setDone(card, index, isDone);
+            checkAllDone();
+        });
+
+        setDone(card, index, state[index], false);
+
+        container.appendChild(card);
+    });
+
+    checkAllDone();
+});
